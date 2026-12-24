@@ -1,86 +1,349 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini SShop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodieExpress - Food Delivery</title>
 <style>
-  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#2f6f4f; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:var(--card); border-bottom:1px solid #e5e5e0; position:sticky; top:0; }
-  header h1 { margin:0; font-size:1.25rem; }
-  button { cursor:pointer; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#fff; font-size:.9rem; }
-  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
-  main { max-width:960px; margin:24px auto; padding:0 16px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); display:flex; flex-direction:column; gap:8px; }
-  .emoji { font-size:3rem; text-align:center; background:#f0f0ec; border-radius:8px; padding:16px 0; }
-  .price { color:var(--muted); }
-  aside { position:fixed; top:0; right:-360px; width:340px; height:100%; background:var(--card); box-shadow:-4px 0 16px rgba(0,0,0,.12); padding:20px; transition:right .25s; overflow:auto; }
-  aside.open { right:0; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee; gap:8px; }
-  .total { font-weight:700; margin:16px 0; display:flex; justify-content:space-between; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#1e293b}
+header{background:#ea580c;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header h2{margin:0}
+header button{background:white;color:#ea580c}
+button{border:0;padding:10px 16px;border-radius:7px;background:#ea580c;color:white;cursor:pointer;font-weight:600}
+button:hover{opacity:.85}
+.container{max-width:1200px;margin:auto;padding:25px 18px}
+.hero{background:#ffedd5;padding:35px;border-radius:14px;margin-bottom:25px}
+.hero h1{font-size:34px;margin:0 0 10px}
+.search{width:100%;max-width:500px;padding:13px;border:1px solid #cbd5e1;border-radius:8px;margin-top:15px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.categories button{background:white;color:#334155;border:1px solid #e2e8f0}
+.categories button.active{background:#ea580c;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0000000c}
+.food-image{height:145px;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:65px}
+.card-content{padding:15px}
+.card h3{margin:0 0 8px}
+.muted{color:#64748b;font-size:13px}
+.price{font-weight:bold;color:#ea580c;font-size:18px}
+.card button{width:100%;margin-top:12px}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+.cart{position:sticky;top:15px}
+.cart-item{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px}
+.cart-item button{padding:5px 9px;margin:2px}
+input,select{padding:11px;border:1px solid #cbd5e1;border-radius:7px;width:100%;margin-top:7px}
+label{display:block;font-size:13px;margin-top:12px;font-weight:bold}
+.total{font-size:22px;font-weight:bold;margin-top:15px}
+.hidden{display:none}
+.badge{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:15px;font-size:12px}
+#message{margin-top:12px;padding:12px;border-radius:7px;display:none}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal-content{background:white;padding:25px;border-radius:12px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center}
+.close{background:#64748b}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.cart{position:static}.hero h1{font-size:26px}}
 </style>
 </head>
 <body>
+
 <header>
-  <h1>🛍️ Mini Shop</h1>
-  <button id="cartBtn">Cart 1(<span id="count">0</span>)</button>
+  <h2>🍔 FoodieExpress</h2>
+  <div>
+    <span id="welcome">Welcome, Guest</span>
+    <button onclick="openOrders()">My Orders</button>
+    <button onclick="scrollToCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+  </div>
 </header>
-<main><div class="grid" id="grid"></div></main>
-<aside id="cart">
-  <div class="row"><strong>Your cart</strong><button class="ghost" id="closeBtn">Close</button></div>
-  <div id="items"></div>
-  <div class="total"><span>Total</span><span id="total">$0.00</span></div>
-  <button id="checkout" style="width:100%">Checkout</button>
-</aside>
+
+<div class="container">
+  <section class="hero">
+    <h1>Delicious food, delivered fast!</h1>
+    <p>Discover your favourite meals from nearby restaurants.</p>
+    <input class="search" id="search" placeholder="Search food or restaurant..." oninput="renderMenu()">
+  </section>
+
+  <h2>Explore Categories</h2>
+  <div class="categories" id="categories">
+    <button class="active" onclick="setCategory('All',this)">All</button>
+    <button onclick="setCategory('Pizza',this)">🍕 Pizza</button>
+    <button onclick="setCategory('Burger',this)">🍔 Burger</button>
+    <button onclick="setCategory('Indian',this)">🍛 Indian</button>
+    <button onclick="setCategory('Dessert',this)">🍰 Dessert</button>
+    <button onclick="setCategory('Drinks',this)">🥤 Drinks</button>
+  </div>
+
+  <div class="layout">
+    <section>
+      <h2>Popular Dishes</h2>
+      <div class="grid" id="menu"></div>
+    </section>
+
+    <aside class="card cart" id="cartSection">
+      <div class="card-content">
+        <h2>🛒 Your Cart</h2>
+        <div id="cartItems"><p class="muted">Your cart is empty.</p></div>
+        <label>Coupon Code</label>
+        <input id="coupon" placeholder="Try FOOD10">
+        <button onclick="applyCoupon()">Apply Coupon</button>
+        <div id="couponMessage"></div>
+        <hr>
+        <p>Subtotal: <span id="subtotal">₹0</span></p>
+        <p>Delivery: <span id="delivery">₹0</span></p>
+        <p>Discount: <span id="discount">₹0</span></p>
+        <div class="total">Total: <span id="total">₹0</span></div>
+        <button style="width:100%" onclick="checkout()">Proceed to Checkout</button>
+        <div id="cartMessage"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Checkout</h2>
+      <button class="close" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <label>Customer Name</label>
+    <input id="customer" placeholder="Enter your name">
+    <label>Mobile Number</label>
+    <input id="mobile" maxlength="10" placeholder="10-digit mobile number">
+    <label>Delivery Address</label>
+    <textarea id="address" rows="3" placeholder="Enter complete address" style="width:100%;margin-top:7px;padding:10px;border:1px solid #cbd5e1;border-radius:7px"></textarea>
+    <label>Payment Method</label>
+    <select id="payment">
+      <option>Cash on Delivery</option>
+      <option>UPI</option>
+      <option>Credit Card</option>
+      <option>Debit Card</option>
+    </select>
+    <button onclick="placeOrder()" style="width:100%">Place Order</button>
+    <div id="checkoutMessage"></div>
+  </div>
+</div>
+
+<div class="modal" id="ordersModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>My Orders</h2>
+      <button class="close" onclick="closeModal('ordersModal')">✕</button>
+    </div>
+    <div id="orderHistory"></div>
+  </div>
+</div>
+
+<footer>© 2026 FoodieExpress | Demo Food Delivery Application</footer>
+
 <script>
-const products = [
-  { id:1, name:"Ceramic Mug", price:14.5, emoji:"☕" },
-  { id:2, name:"Canvas Tote", price:22, emoji:"👜" },
-  { id:3, name:"Notebook", price:9.99, emoji:"📓" },
-  { id:4, name:"Desk Plant", price:18, emoji:"🪴" },
-  { id:5, name:"Headphones", price:59, emoji:"🎧" },
-  { id:6, name:"Sunglasses", price:35, emoji:"🕶️" }
+const foods=[
+{id:1,name:"Margherita Pizza",restaurant:"Pizza House",category:"Pizza",price:249,emoji:"🍕",rating:4.5},
+{id:2,name:"Farmhouse Pizza",restaurant:"Italian Kitchen",category:"Pizza",price:349,emoji:"🍕",rating:4.7},
+{id:3,name:"Cheese Burger",restaurant:"Burger Point",category:"Burger",price:179,emoji:"🍔",rating:4.3},
+{id:4,name:"Double Patty Burger",restaurant:"Burger Point",category:"Burger",price:229,emoji:"🍔",rating:4.6},
+{id:5,name:"Paneer Butter Masala",restaurant:"Punjabi Tadka",category:"Indian",price:280,emoji:"🍛",rating:4.8},
+{id:6,name:"Veg Biryani",restaurant:"Royal Kitchen",category:"Indian",price:199,emoji:"🍚",rating:4.4},
+{id:7,name:"Chocolate Cake",restaurant:"Sweet Corner",category:"Dessert",price:149,emoji:"🍰",rating:4.6},
+{id:8,name:"Ice Cream Sundae",restaurant:"Sweet Corner",category:"Dessert",price:99,emoji:"🍨",rating:4.5},
+{id:9,name:"Cold Coffee",restaurant:"Cafe Delight",category:"Drinks",price:120,emoji:"🥤",rating:4.2},
+{id:10,name:"Fresh Orange Juice",restaurant:"Juice Bar",category:"Drinks",price:90,emoji:"🍊",rating:4.3}
 ];
-let cart = JSON.parse(localStorage.getItem("cart") || "{}");
-const $ = id => document.getElementById(id);
-const money = n => "$" + n.toFixed(2);
 
-$("grid").innerHTML = products.map(p => `
-  <div class="card">
-    <div class="emoji">${p.emoji}</div>
-    <strong>${p.name}</strong>
-    <span class="price">${money(p.price)}</span>
-    <button onclick="add(${p.id})">Add to cart</button>
-  </div>`).join("");
+let cart=[];
+let orders=[];
+let activeCategory="All";
+let discountPercent=0;
 
-function save(){ localStorage.setItem("cart", JSON.stringify(cart)); render(); }
-function add(id){ cart[id] = (cart[id] || 0) + 1; save(); }
-function change(id, d){ cart[id] += d; if (cart[id] <= 0) delete cart[id]; save(); }
-
-function render(){
-  let total = 0, count = 0;
-  $("items").innerHTML = Object.entries(cart).map(([id, qty]) => {
-    const p = products.find(x => x.id == id);
-    total += p.price * qty; count += qty;
-    return `<div class="row"><span>${p.emoji} ${p.name}</span>
-      <span><button class="ghost" onclick="change(${id},-1)">−</button> ${qty}
-      <button class="ghost" onclick="change(${id},1)">+</button></span></div>`;
-  }).join("") || "<p class='price'>Your cart is empty.</p>";
-  $("total").textContent = money(total);
-  $("count").textContent = count;
+function setCategory(category,button){
+ activeCategory=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderMenu();
 }
 
-$("cartBtn").onclick = () => $("cart").classList.add("open");
-$("closeBtn").onclick = () => $("cart").classList.remove("open");
-$("checkout").onclick = () => {
-  if (!Object.keys(cart).length) return alert("Your cart is empty.");
-  alert("Thanks for your order! (Demo only, no payment taken.)");
-  cart = {}; save();
-};
-render();
+function renderMenu(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=foods.filter(f=>
+  (activeCategory==="All"||f.category===activeCategory)&&
+  (f.name.toLowerCase().includes(q)||f.restaurant.toLowerCase().includes(q))
+ );
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+ if(!filtered.length){
+  menu.innerHTML="<p>No dishes found.</p>";
+  return;
+ }
+ filtered.forEach(f=>{
+  const div=document.createElement("div");
+  div.className="card";
+  div.innerHTML=`
+   <div class="food-image">${f.emoji}</div>
+   <div class="card-content">
+    <h3>${f.name}</h3>
+    <p class="muted">${f.restaurant}</p>
+    <p>⭐ ${f.rating} <span class="muted">| ${f.category}</span></p>
+    <div class="price">₹${f.price}</div>
+    <button onclick="addToCart(${f.id})">Add to Cart</button>
+   </div>`;
+  menu.appendChild(div);
+ });
+}
+
+function addToCart(id){
+ const food=foods.find(f=>f.id===id);
+ const existing=cart.find(c=>c.id===id);
+ if(existing)existing.qty++;
+ else cart.push({...food,qty:1});
+ renderCart();
+}
+
+function changeQty(id,change){
+ const item=cart.find(c=>c.id===id);
+ if(!item)return;
+ item.qty+=change;
+ if(item.qty<=0)cart=cart.filter(c=>c.id!==id);
+ renderCart();
+}
+
+function calculate(){
+ const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+ const delivery=subtotal===0?0:40;
+ const discount=Math.round(subtotal*discountPercent/100);
+ return {subtotal,delivery,discount,total:subtotal+delivery-discount};
+}
+
+function renderCart(){
+ const box=document.getElementById("cartItems");
+ box.innerHTML="";
+ if(!cart.length)box.innerHTML="<p class='muted'>Your cart is empty.</p>";
+ cart.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="cart-item";
+  const info=document.createElement("div");
+  info.textContent=item.emoji+" "+item.name+" — ₹"+item.price;
+  const controls=document.createElement("div");
+  const minus=document.createElement("button");
+  minus.textContent="−";
+  minus.onclick=()=>changeQty(item.id,-1);
+  const qty=document.createElement("span");
+  qty.textContent=" "+item.qty+" ";
+  const plus=document.createElement("button");
+  plus.textContent="+";
+  plus.onclick=()=>changeQty(item.id,1);
+  controls.append(minus,qty,plus);
+  div.append(info,controls);
+  box.appendChild(div);
+ });
+ const t=calculate();
+ document.getElementById("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);
+ document.getElementById("subtotal").textContent="₹"+t.subtotal;
+ document.getElementById("delivery").textContent="₹"+t.delivery;
+ document.getElementById("discount").textContent="₹"+t.discount;
+ document.getElementById("total").textContent="₹"+t.total;
+}
+
+function applyCoupon(){
+ const code=document.getElementById("coupon").value.trim().toUpperCase();
+ if(code==="FOOD10"){
+  discountPercent=10;
+  showMessage("couponMessage","10% discount applied!");
+ }else{
+  discountPercent=0;
+  showMessage("couponMessage","Invalid coupon code.",true);
+ }
+ renderCart();
+}
+
+function checkout(){
+ if(!cart.length){
+  showMessage("cartMessage","Please add items to your cart first.",true);
+  return;
+ }
+ document.getElementById("checkoutModal").style.display="flex";
+}
+
+function placeOrder(){
+ const name=document.getElementById("customer").value.trim();
+ const mobile=document.getElementById("mobile").value.trim();
+ const address=document.getElementById("address").value.trim();
+ const payment=document.getElementById("payment").value;
+
+ if(!name||!mobile||!address){
+  showMessage("checkoutMessage","Please fill in all required fields.",true);
+  return;
+ }
+ if(!/^\d{10}$/.test(mobile)){
+  showMessage("checkoutMessage","Enter a valid 10-digit mobile number.",true);
+  return;
+ }
+
+ const totals=calculate();
+ const order={
+  id:"FE"+Date.now().toString().slice(-7),
+  name,items:cart.map(i=>({...i})),
+  total:totals.total,
+  payment,
+  date:new Date().toLocaleString(),
+  status:"Order Placed"
+ };
+ orders.unshift(order);
+ cart=[];
+ discountPercent=0;
+ document.getElementById("coupon").value="";
+ renderCart();
+ closeModal("checkoutModal");
+ showMessage("cartMessage","Order placed successfully! Order ID: "+order.id);
+}
+
+function openOrders(){
+ const box=document.getElementById("orderHistory");
+ box.innerHTML="";
+ if(!orders.length){
+  box.innerHTML="<p>No orders placed yet.</p>";
+ }else{
+  orders.forEach(o=>{
+   const div=document.createElement("div");
+   div.className="card";
+   const title=document.createElement("h3");
+   title.textContent="Order "+o.id;
+   const detail=document.createElement("p");
+   detail.textContent=o.date+" | ₹"+o.total+" | "+o.payment;
+   const status=document.createElement("span");
+   status.className="badge";
+   status.textContent=o.status;
+   const update=document.createElement("button");
+   update.textContent="Update Status";
+   update.onclick=()=>{
+    const states=["Order Placed","Preparing","Out for Delivery","Delivered"];
+    o.status=states[(states.indexOf(o.status)+1)%states.length];
+    status.textContent=o.status;
+   };
+   div.append(title,detail,status,document.createElement("br"),update);
+   box.appendChild(div);
+  });
+ }
+ document.getElementById("ordersModal").style.display="flex";
+}
+
+function closeModal(id){
+ document.getElementById(id).style.display="none";
+}
+
+function scrollToCart(){
+ document.getElementById("cartSection").scrollIntoView({behavior:"smooth"});
+}
+
+function showMessage(id,text,error=false){
+ const el=document.getElementById(id);
+ el.style.display="block";
+ el.style.background=error?"#fee2e2":"#dcfce7";
+ el.style.padding="10px";
+ el.textContent=text;
+}
+
+renderMenu();
+renderCart();
 </script>
 </body>
 </html>
