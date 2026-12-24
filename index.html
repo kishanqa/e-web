@@ -1,86 +1,315 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini SShop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banking App - QA Playground</title>
 <style>
-  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#2f6f4f; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:var(--card); border-bottom:1px solid #e5e5e0; position:sticky; top:0; }
-  header h1 { margin:0; font-size:1.25rem; }
-  button { cursor:pointer; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#fff; font-size:.9rem; }
-  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
-  main { max-width:960px; margin:24px auto; padding:0 16px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); display:flex; flex-direction:column; gap:8px; }
-  .emoji { font-size:3rem; text-align:center; background:#f0f0ec; border-radius:8px; padding:16px 0; }
-  .price { color:var(--muted); }
-  aside { position:fixed; top:0; right:-360px; width:340px; height:100%; background:var(--card); box-shadow:-4px 0 16px rgba(0,0,0,.12); padding:20px; transition:right .25s; overflow:auto; }
-  aside.open { right:0; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee; gap:8px; }
-  .total { font-weight:700; margin:16px 0; display:flex; justify-content:space-between; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#172554;color:white;padding:20px 30px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0}
+.container{max-width:1100px;margin:25px auto;padding:0 16px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0000000d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+label{display:block;font-size:14px;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px}
+button{border:0;background:#2563eb;color:white;padding:11px 17px;border-radius:7px;cursor:pointer;margin-top:12px}
+button:hover{background:#1d4ed8}
+.secondary{background:#64748b}
+.danger{background:#dc2626}
+.balance{font-size:30px;font-weight:bold;color:#15803d}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc}
+.status{padding:5px 9px;border-radius:20px;background:#dcfce7;color:#166534;font-size:12px}
+#message{padding:12px;border-radius:8px;margin-top:12px;display:none}
+#loginScreen{max-width:420px;margin:70px auto}
+.hidden{display:none}
+small{color:#64748b}
 </style>
 </head>
 <body>
+
 <header>
-  <h1>🛍️ Mini Shop</h1>
-  <button id="cartBtn">Cart 1(<span id="count">0</span>)</button>
+  <h2>🏦 SecureBank</h2>
+  <span id="userLabel">Guest User</span>
 </header>
-<main><div class="grid" id="grid"></div></main>
-<aside id="cart">
-  <div class="row"><strong>Your cart</strong><button class="ghost" id="closeBtn">Close</button></div>
-  <div id="items"></div>
-  <div class="total"><span>Total</span><span id="total">$0.00</span></div>
-  <button id="checkout" style="width:100%">Checkout</button>
-</aside>
+
+<div class="container">
+
+  <section id="loginScreen" class="card">
+    <h2>Welcome Back</h2>
+    <p>Login to your banking account</p>
+    <label>Username</label>
+    <input id="username" placeholder="Enter username" value="testuser">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Enter password" value="Test@123">
+    <button onclick="login()">Login</button>
+    <p><small>Demo credentials: testuser / Test@123</small></p>
+    <div id="loginMessage"></div>
+  </section>
+
+  <main id="dashboard" class="hidden">
+
+    <div class="grid">
+      <div class="card">
+        <small>Available Balance</small>
+        <div class="balance" id="balance">₹50,000.00</div>
+        <small>Account ending in 4821</small>
+      </div>
+      <div class="card">
+        <small>Account Type</small>
+        <h2>Savings Account</h2>
+        <span class="status">Active</span>
+      </div>
+      <div class="card">
+        <small>Customer ID</small>
+        <h2>SB-102938</h2>
+        <small>Branch: Ahmedabad</small>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h3>💸 Money Transfer</h3>
+        <label>Beneficiary Name</label>
+        <input id="beneficiary" placeholder="Enter beneficiary name">
+        <label>Account Number</label>
+        <input id="account" placeholder="Enter account number">
+        <label>Transfer Amount (₹)</label>
+        <input id="amount" type="number" min="1" placeholder="Enter amount">
+        <label>Transaction PIN</label>
+        <input id="pin" type="password" maxlength="4" placeholder="4-digit PIN">
+        <button onclick="transfer()">Transfer Money</button>
+        <div id="transferMessage"></div>
+      </section>
+
+      <section class="card">
+        <h3>⚡ Quick Actions</h3>
+        <button onclick="showBalance()">Check Balance</button><br>
+        <button class="secondary" onclick="addMoney()">Add Demo Money</button><br>
+        <button class="secondary" onclick="generateStatement()">Download Statement</button><br>
+        <button class="danger" onclick="logout()">Logout</button>
+        <div id="quickMessage"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>📋 Recent Transactions</h3>
+      <input id="searchTransaction" placeholder="Search transactions..." oninput="renderTransactions()">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="transactionRows"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h3>⚙️ QA Testing Controls</h3>
+      <p><small>Use these controls to test error handling and unusual application states.</small></p>
+      <button class="danger" onclick="simulateError()">Simulate Server Error</button>
+      <button class="secondary" onclick="toggleMaintenance()">Toggle Maintenance Mode</button>
+      <button class="secondary" onclick="duplicateTransaction()">Duplicate Last Transaction</button>
+      <button class="secondary" onclick="clearTransactions()">Clear Transaction History</button>
+      <div id="qaMessage"></div>
+    </section>
+
+  </main>
+</div>
+
 <script>
-const products = [
-  { id:1, name:"Ceramic Mug", price:14.5, emoji:"☕" },
-  { id:2, name:"Canvas Tote", price:22, emoji:"👜" },
-  { id:3, name:"Notebook", price:9.99, emoji:"📓" },
-  { id:4, name:"Desk Plant", price:18, emoji:"🪴" },
-  { id:5, name:"Headphones", price:59, emoji:"🎧" },
-  { id:6, name:"Sunglasses", price:35, emoji:"🕶️" }
+let currentBalance = 50000;
+let maintenanceMode = false;
+let transactions = [
+  {date:"2026-12-20",description:"Amazon Shopping",type:"Debit",amount:2499,status:"Success"},
+  {date:"2026-12-19",description:"Salary Credit",type:"Credit",amount:35000,status:"Success"},
+  {date:"2026-12-18",description:"Electricity Bill",type:"Debit",amount:1800,status:"Success"},
+  {date:"2026-12-17",description:"UPI Payment",type:"Debit",amount:500,status:"Success"}
 ];
-let cart = JSON.parse(localStorage.getItem("cart") || "{}");
-const $ = id => document.getElementById(id);
-const money = n => "$" + n.toFixed(2);
 
-$("grid").innerHTML = products.map(p => `
-  <div class="card">
-    <div class="emoji">${p.emoji}</div>
-    <strong>${p.name}</strong>
-    <span class="price">${money(p.price)}</span>
-    <button onclick="add(${p.id})">Add to cart</button>
-  </div>`).join("");
-
-function save(){ localStorage.setItem("cart", JSON.stringify(cart)); render(); }
-function add(id){ cart[id] = (cart[id] || 0) + 1; save(); }
-function change(id, d){ cart[id] += d; if (cart[id] <= 0) delete cart[id]; save(); }
-
-function render(){
-  let total = 0, count = 0;
-  $("items").innerHTML = Object.entries(cart).map(([id, qty]) => {
-    const p = products.find(x => x.id == id);
-    total += p.price * qty; count += qty;
-    return `<div class="row"><span>${p.emoji} ${p.name}</span>
-      <span><button class="ghost" onclick="change(${id},-1)">−</button> ${qty}
-      <button class="ghost" onclick="change(${id},1)">+</button></span></div>`;
-  }).join("") || "<p class='price'>Your cart is empty.</p>";
-  $("total").textContent = money(total);
-  $("count").textContent = count;
+function showMessage(id,text,color="#eff6ff"){
+  const el=document.getElementById(id);
+  el.style.display="block";
+  el.style.background=color;
+  el.innerText=text;
 }
 
-$("cartBtn").onclick = () => $("cart").classList.add("open");
-$("closeBtn").onclick = () => $("cart").classList.remove("open");
-$("checkout").onclick = () => {
-  if (!Object.keys(cart).length) return alert("Your cart is empty.");
-  alert("Thanks for your order! (Demo only, no payment taken.)");
-  cart = {}; save();
-};
-render();
+function login(){
+  const user=document.getElementById("username").value;
+  const pass=document.getElementById("password").value;
+
+  if(user==="testuser" && pass==="Test@123"){
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("userLabel").innerText="Welcome, "+user;
+    updateBalance();
+    renderTransactions();
+  }else{
+    showMessage("loginMessage","Invalid username or password.","#fee2e2");
+  }
+}
+
+function logout(){
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("password").value="";
+  document.getElementById("userLabel").innerText="Guest User";
+}
+
+function updateBalance(){
+  document.getElementById("balance").innerText=
+    "₹"+currentBalance.toLocaleString("en-IN",{minimumFractionDigits:2});
+}
+
+function transfer(){
+  if(maintenanceMode){
+    showMessage("transferMessage","Service temporarily unavailable.","#fee2e2");
+    return;
+  }
+
+  const name=document.getElementById("beneficiary").value.trim();
+  const account=document.getElementById("account").value.trim();
+  const amount=Number(document.getElementById("amount").value);
+  const pin=document.getElementById("pin").value;
+
+  if(!name || !account || !amount || !pin){
+    showMessage("transferMessage","Please fill in all required fields.","#fee2e2");
+    return;
+  }
+
+  if(!/^\d{10,16}$/.test(account)){
+    showMessage("transferMessage","Enter a valid account number (10–16 digits).","#fee2e2");
+    return;
+  }
+
+  if(!Number.isFinite(amount) || amount<=0){
+    showMessage("transferMessage","Enter a valid transfer amount.","#fee2e2");
+    return;
+  }
+
+  if(pin!=="1234"){
+    showMessage("transferMessage","Incorrect transaction PIN.","#fee2e2");
+    return;
+  }
+
+  if(amount>currentBalance){
+    showMessage("transferMessage","Insufficient account balance.","#fee2e2");
+    return;
+  }
+
+  currentBalance-=amount;
+  transactions.unshift({
+    date:new Date().toISOString().slice(0,10),
+    description:"Transfer to "+name,
+    type:"Debit",
+    amount:amount,
+    status:"Success"
+  });
+
+  updateBalance();
+  renderTransactions();
+  showMessage("transferMessage","₹"+amount+" transferred successfully!","#dcfce7");
+
+  document.getElementById("beneficiary").value="";
+  document.getElementById("account").value="";
+  document.getElementById("amount").value="";
+  document.getElementById("pin").value="";
+}
+
+function showBalance(){
+  showMessage("quickMessage","Current balance: ₹"+currentBalance.toLocaleString("en-IN"),"#dcfce7");
+}
+
+function addMoney(){
+  currentBalance+=1000;
+  transactions.unshift({
+    date:new Date().toISOString().slice(0,10),
+    description:"Demo Deposit",
+    type:"Credit",
+    amount:1000,
+    status:"Success"
+  });
+  updateBalance();
+  renderTransactions();
+  showMessage("quickMessage","₹1,000 demo money added.","#dcfce7");
+}
+
+function renderTransactions(){
+  const query=document.getElementById("searchTransaction").value.toLowerCase();
+  const rows=document.getElementById("transactionRows");
+  rows.innerHTML="";
+
+  const filtered=transactions.filter(t=>
+    t.description.toLowerCase().includes(query) ||
+    t.type.toLowerCase().includes(query)
+  );
+
+  if(!filtered.length){
+    rows.innerHTML="<tr><td colspan='5'>No transactions found</td></tr>";
+    return;
+  }
+
+  filtered.forEach(t=>{
+    const tr=document.createElement("tr");
+    [t.date,t.description,t.type,
+      (t.type==="Debit"?"-":"+")+"₹"+t.amount.toLocaleString("en-IN"),
+      t.status
+    ].forEach(value=>{
+      const td=document.createElement("td");
+      td.textContent=value;
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+}
+
+function generateStatement(){
+  const csv=[
+    ["Date","Description","Type","Amount","Status"],
+    ...transactions.map(t=>[t.date,t.description,t.type,t.amount,t.status])
+  ].map(row=>row.join(",")).join("\n");
+
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="bank-statement.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function simulateError(){
+  showMessage("qaMessage","500 Internal Server Error — Something went wrong.","#fee2e2");
+}
+
+function toggleMaintenance(){
+  maintenanceMode=!maintenanceMode;
+  showMessage("qaMessage",
+    maintenanceMode?"Maintenance mode ENABLED. Transfers are blocked.":"Maintenance mode DISABLED.",
+    maintenanceMode?"#fee2e2":"#dcfce7"
+  );
+}
+
+function duplicateTransaction(){
+  if(!transactions.length){
+    showMessage("qaMessage","No transaction available to duplicate.","#fee2e2");
+    return;
+  }
+  transactions.unshift({...transactions[0]});
+  renderTransactions();
+  showMessage("qaMessage","Last transaction duplicated for testing.","#fef3c7");
+}
+
+function clearTransactions(){
+  transactions=[];
+  renderTransactions();
+  showMessage("qaMessage","Transaction history cleared.","#fef3c7");
+}
 </script>
 </body>
 </html>
